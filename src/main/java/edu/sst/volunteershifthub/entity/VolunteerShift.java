@@ -26,7 +26,7 @@ public class VolunteerShift {
     @Column(nullable = false, length = 200)
     private String title;
 
-    /** Assignment and meeting details (where to meet, who to ask for, what to bring). */
+    /** Assignment and meeting details, e.g. "Saturday 09:00 at the east entrance". */
     @Column(nullable = false, length = 4000)
     private String description;
 
@@ -35,10 +35,10 @@ public class VolunteerShift {
     @Column(name = "cause_tag", nullable = false, length = 100)
     private List<String> causeTags = new ArrayList<>();
 
-    /** Every listing must belong to an existing organizer profile. */
+    /** The organizer profile that lists this shift. Stored as the organizer_id foreign key; never null. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "organizer_id", nullable = false)
-    private OrganizerProfile organizer;
+    private OrganizerProfile owner;
 
     protected VolunteerShift() {
         // for JPA
@@ -48,6 +48,14 @@ public class VolunteerShift {
         this.title = title;
         this.description = description;
         setCauseTags(causeTags);
+    }
+
+    /** Moves this listing to another profile, keeping both sides of the relationship in sync. */
+    public void moveTo(OrganizerProfile newOwner) {
+        if (owner != null) {
+            owner.getListings().remove(this);
+        }
+        newOwner.addListing(this);
     }
 
     public Long getId() {
@@ -81,19 +89,11 @@ public class VolunteerShift {
         }
     }
 
-    public OrganizerProfile getOrganizer() {
-        return organizer;
+    public OrganizerProfile getOwner() {
+        return owner;
     }
 
-    void setOrganizer(OrganizerProfile organizer) {
-        this.organizer = organizer;
-    }
-
-    /** Moves this listing to another organizer, keeping both sides of the relationship in sync. */
-    public void moveTo(OrganizerProfile newOrganizer) {
-        if (organizer != null) {
-            organizer.getShifts().remove(this);
-        }
-        newOrganizer.addShift(this);
+    void setOwner(OrganizerProfile owner) {
+        this.owner = owner;
     }
 }

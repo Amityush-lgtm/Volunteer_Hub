@@ -1,25 +1,28 @@
 package edu.sst.volunteershifthub.controller;
 
-import edu.sst.volunteershifthub.dto.VolunteerShiftRequest;
+import edu.sst.volunteershifthub.dto.VolunteerShiftCreateRequest;
+import edu.sst.volunteershifthub.dto.VolunteerShiftPatchRequest;
+import edu.sst.volunteershifthub.dto.VolunteerShiftReplaceRequest;
 import edu.sst.volunteershifthub.dto.VolunteerShiftResponse;
 import edu.sst.volunteershifthub.service.VolunteerShiftService;
 import jakarta.validation.Valid;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
+import jakarta.validation.constraints.NotBlank;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/shifts")
+@RequestMapping("/api/listings")
 public class VolunteerShiftController {
 
     private final VolunteerShiftService shiftService;
@@ -29,11 +32,9 @@ public class VolunteerShiftController {
     }
 
     @PostMapping
-    public ResponseEntity<VolunteerShiftResponse> create(@Valid @RequestBody VolunteerShiftRequest request) {
-        VolunteerShiftResponse created = shiftService.create(request);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}").buildAndExpand(created.id()).toUri();
-        return ResponseEntity.created(location).body(created);
+    @ResponseStatus(HttpStatus.CREATED)
+    public VolunteerShiftResponse create(@Valid @RequestBody VolunteerShiftCreateRequest request) {
+        return shiftService.create(request);
     }
 
     @GetMapping
@@ -47,13 +48,25 @@ public class VolunteerShiftController {
     }
 
     @PutMapping("/{id}")
-    public VolunteerShiftResponse update(@PathVariable Long id, @Valid @RequestBody VolunteerShiftRequest request) {
-        return shiftService.update(id, request);
+    public VolunteerShiftResponse replace(@PathVariable Long id,
+                                          @Valid @RequestBody VolunteerShiftReplaceRequest request) {
+        return shiftService.replace(id, request);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        shiftService.delete(id);
-        return ResponseEntity.noContent().build();
+    @PatchMapping("/{id}")
+    public VolunteerShiftResponse patch(@PathVariable Long id,
+                                        @Valid @RequestBody VolunteerShiftPatchRequest request) {
+        return shiftService.patch(id, request);
+    }
+
+    /** GET /api/listings/search?tag=cleanup */
+    @GetMapping("/search")
+    public List<VolunteerShiftResponse> searchByTag(@RequestParam @NotBlank String tag) {
+        return shiftService.searchByTag(tag);
+    }
+
+    @GetMapping("/by-owner/{ownerId}")
+    public List<VolunteerShiftResponse> findByOwnerId(@PathVariable Long ownerId) {
+        return shiftService.findByOwnerId(ownerId);
     }
 }

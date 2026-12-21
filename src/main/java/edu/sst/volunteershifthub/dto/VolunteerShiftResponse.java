@@ -1,7 +1,5 @@
 package edu.sst.volunteershifthub.dto;
 
-import edu.sst.volunteershifthub.entity.VolunteerShift;
-
 import java.util.List;
 
 public record VolunteerShiftResponse(
@@ -9,14 +7,6 @@ public record VolunteerShiftResponse(
         String title,
         String description,
         List<String> causeTags,
-        Long organizerId
+        Long ownerId
 ) {
-    public static VolunteerShiftResponse from(VolunteerShift shift) {
-        return new VolunteerShiftResponse(
-                shift.getId(),
-                shift.getTitle(),
-                shift.getDescription(),
-                List.copyOf(shift.getCauseTags()),
-                shift.getOrganizer().getId());
-    }
 }

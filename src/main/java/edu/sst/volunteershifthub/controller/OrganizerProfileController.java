@@ -1,68 +1,67 @@
 package edu.sst.volunteershifthub.controller;
 
-import edu.sst.volunteershifthub.dto.OrganizerProfileRequest;
+import edu.sst.volunteershifthub.dto.OrganizerProfileCreateRequest;
+import edu.sst.volunteershifthub.dto.OrganizerProfilePatchRequest;
+import edu.sst.volunteershifthub.dto.OrganizerProfileReplaceRequest;
 import edu.sst.volunteershifthub.dto.OrganizerProfileResponse;
-import edu.sst.volunteershifthub.dto.VolunteerShiftResponse;
 import edu.sst.volunteershifthub.service.OrganizerProfileService;
-import edu.sst.volunteershifthub.service.VolunteerShiftService;
 import jakarta.validation.Valid;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
+import jakarta.validation.constraints.NotBlank;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/organizers")
+@RequestMapping("/api/profiles")
 public class OrganizerProfileController {
 
-    private final OrganizerProfileService organizerService;
-    private final VolunteerShiftService shiftService;
+    private final OrganizerProfileService profileService;
 
-    public OrganizerProfileController(OrganizerProfileService organizerService, VolunteerShiftService shiftService) {
-        this.organizerService = organizerService;
-        this.shiftService = shiftService;
+    public OrganizerProfileController(OrganizerProfileService profileService) {
+        this.profileService = profileService;
     }
 
     @PostMapping
-    public ResponseEntity<OrganizerProfileResponse> create(@Valid @RequestBody OrganizerProfileRequest request) {
-        OrganizerProfileResponse created = organizerService.create(request);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}").buildAndExpand(created.id()).toUri();
-        return ResponseEntity.created(location).body(created);
+    @ResponseStatus(HttpStatus.CREATED)
+    public OrganizerProfileResponse create(@Valid @RequestBody OrganizerProfileCreateRequest request) {
+        return profileService.create(request);
     }
 
     @GetMapping
     public List<OrganizerProfileResponse> findAll() {
-        return organizerService.findAll();
+        return profileService.findAll();
     }
 
     @GetMapping("/{id}")
     public OrganizerProfileResponse findById(@PathVariable Long id) {
-        return organizerService.findById(id);
-    }
-
-    @GetMapping("/{id}/shifts")
-    public List<VolunteerShiftResponse> findShifts(@PathVariable Long id) {
-        return shiftService.findByOrganizer(id);
+        return profileService.findById(id);
     }
 
     @PutMapping("/{id}")
-    public OrganizerProfileResponse update(@PathVariable Long id, @Valid @RequestBody OrganizerProfileRequest request) {
-        return organizerService.update(id, request);
+    public OrganizerProfileResponse replace(@PathVariable Long id,
+                                            @Valid @RequestBody OrganizerProfileReplaceRequest request) {
+        return profileService.replace(id, request);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        organizerService.delete(id);
-        return ResponseEntity.noContent().build();
+    @PatchMapping("/{id}")
+    public OrganizerProfileResponse patch(@PathVariable Long id,
+                                          @Valid @RequestBody OrganizerProfilePatchRequest request) {
+        return profileService.patch(id, request);
+    }
+
+    /** GET /api/profiles/search?tag=environment */
+    @GetMapping("/search")
+    public List<OrganizerProfileResponse> searchByTag(@RequestParam @NotBlank String tag) {
+        return profileService.searchByTag(tag);
     }
 }

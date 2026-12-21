@@ -1,6 +1,5 @@
 package edu.sst.volunteershifthub.entity;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -28,20 +27,22 @@ public class OrganizerProfile {
     @Column(name = "organization_name", nullable = false, length = 200)
     private String organizationName;
 
+    /** Stored trimmed and lower-cased, so the unique constraint is effectively case-insensitive. */
     @Column(name = "contact_email", nullable = false, length = 254)
     private String contactEmail;
 
     @Column(length = 2000)
     private String mission;
 
+    /** The causes this organizer works on; these are the profile's searchable tags. */
     @ElementCollection
     @CollectionTable(name = "organizer_causes", joinColumns = @JoinColumn(name = "organizer_id"))
     @Column(name = "cause", nullable = false, length = 100)
     private List<String> causes = new ArrayList<>();
 
-    /** One profile owns many shift listings; deleting a profile removes its listings. */
-    @OneToMany(mappedBy = "organizer", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<VolunteerShift> shifts = new ArrayList<>();
+    /** One profile owns many shift listings (the owning side is VolunteerShift.owner). */
+    @OneToMany(mappedBy = "owner")
+    private List<VolunteerShift> listings = new ArrayList<>();
 
     protected OrganizerProfile() {
         // for JPA
@@ -54,9 +55,10 @@ public class OrganizerProfile {
         setCauses(causes);
     }
 
-    public void addShift(VolunteerShift shift) {
-        shifts.add(shift);
-        shift.setOrganizer(this);
+    /** Adds a listing to this profile and points the listing at it, keeping both sides in sync. */
+    public void addListing(VolunteerShift listing) {
+        listings.add(listing);
+        listing.setOwner(this);
     }
 
     public Long getId() {
@@ -98,7 +100,7 @@ public class OrganizerProfile {
         }
     }
 
-    public List<VolunteerShift> getShifts() {
-        return shifts;
+    public List<VolunteerShift> getListings() {
+        return listings;
     }
 }
